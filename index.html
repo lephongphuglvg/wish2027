@@ -603,10 +603,10 @@
       flex-shrink: 0;
       font-size: clamp(1rem, 4.2vw, 1.35rem);
       line-height: 1;
-      color: var(--pink);
+      color: var(--gold);
       opacity: 0;
       transform: scale(0.4);
-      text-shadow: 0 0 12px rgba(244, 185, 200, 0.8);
+      text-shadow: 0 0 12px rgba(232, 213, 165, 0.8);
       transition: opacity 0.9s var(--ease-cinematic), transform 0.9s var(--ease-cinematic);
     }
 
@@ -683,13 +683,14 @@
           <div class="intro-heart-glow"></div>
           <svg class="intro-heart-svg" viewBox="0 0 32 32" fill="none">
             <path
-              d="M16 27.2C15.6 27.2 15.2 27.05 14.9 26.78C13.8 25.8 4.5 17.5 4.5 11.4C4.5 7.7 7.3 4.8 10.9 4.8C13.1 4.8 15 5.9 16 7.6C17 5.9 18.9 4.8 21.1 4.8C24.7 4.8 27.5 7.7 27.5 11.4C27.5 17.5 18.2 25.8 17.1 26.78C16.8 27.05 16.4 27.2 16 27.2Z"
-              fill="url(#heartGrad)"
+              d="M16 3L18.9 13.1L29 16L18.9 18.9L16 29L13.1 18.9L3 16L13.1 13.1L16 3Z"
+              fill="url(#sparkleGrad)"
             />
             <defs>
-              <linearGradient id="heartGrad" x1="4.5" y1="4.8" x2="27.5" y2="27.2" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#F4B9C8" />
-                <stop offset="1" stop-color="#E8D5A5" />
+              <linearGradient id="sparkleGrad" x1="3" y1="3" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFFFFF" />
+                <stop offset="0.55" stop-color="#E8D5A5" />
+                <stop offset="1" stop-color="#F4B9C8" />
               </linearGradient>
             </defs>
           </svg>
@@ -747,7 +748,7 @@
                 <span id="s5-signature" class="signature-text"></span>
                 <span id="s5-pen-sparkle" class="pen-sparkle" aria-hidden="true"></span>
               </div>
-              <span id="s5-sign-heart" class="signature-heart" aria-hidden="true">♥</span>
+              <span id="s5-sign-heart" class="signature-heart" aria-hidden="true">✦</span>
             </div>
             <p id="s5-closing" class="sender-closing reveal-line"></p>
           </div>
@@ -777,9 +778,9 @@
       stage1: {
         eyebrow: 'A LITTLE WISH FOR YOU',
         title: 'Chào bạn!',
-        subtitle: 'Có một chút bất ngờ muốn dành cho bạn trong dịp năm mới…',
-        curious: 'Bạn có tò mò không?',
-        buttonText: 'Mở món quà ❤️',
+        subtitle: 'Có một lời chúc nhỏ cho dịp năm mới...',
+        curious: 'Bạn mở xem thử nhé?',
+        buttonText: 'Mở lời chúc ✨',
       },
 
       // Giai đoạn 2 – Đếm ngược 3 giây sắc nét
@@ -793,42 +794,35 @@
       newYearReveal: {
         title: 'Happy New Year',
         year: '2027',
-        subtitle: 'Gửi một cô gái khá đặc biệt trong những ngày tháng của tôi. ❤️',
-        duration: 3400,
+        subtitle: '',
+        duration: 3200,
         fireworks: 4,
       },
 
-      // Giai đoạn 4 – Lời chúc tự nhiên & Thả thính tinh tế (Tôi – Bạn)
+      // Giai đoạn 4 – Lời chúc năm mới nhẹ nhàng, tự nhiên (Tôi – Bạn)
       wishSequence: [
         {
-          text: 'Chúc bạn một năm mới thật nhiều niềm vui, luôn xinh đẹp, bình an và gặp thật nhiều may mắn.',
+          text: 'Chúc bạn một năm 2027 thật nhiều sức khỏe, bình an và luôn giữ được năng lượng tích cực.',
           duration: 4200,
           style: 'normal',
           fireworks: 1,
         },
         {
-          text: 'Mọi dự định bạn đang ấp ủ cứ thế mà suôn sẻ nhé. Ngày mệt mỏi ít đi, nụ cười thì nhiều thêm.',
-          duration: 4400,
+          text: 'Mong rằng những dự định bạn đang ấp ủ sẽ dần suôn sẻ, công việc nhẹ nhàng hơn và những ngày vui sẽ luôn nhiều hơn ngày mệt.',
+          duration: 4600,
           style: 'normal',
           fireworks: 2,
         },
         {
-          text: 'À, có một điều tôi muốn nói…',
-          duration: 3000,
-          pauseBefore: 700,
-          style: 'display',
-          fireworks: 0,
-        },
-        {
-          text: 'Tôi không biết năm mới sẽ mang đến điều gì, nhưng hy vọng chúng ta sẽ có thêm nhiều dịp trò chuyện, gặp gỡ và hiểu nhau hơn.',
-          duration: 4800,
+          text: 'Hy vọng năm mới sẽ mang đến cho bạn nhiều trải nghiệm thú vị và những điều may mắn bất ngờ.',
+          duration: 4400,
           style: 'normal',
           fireworks: 1,
         },
         {
-          text: 'Và nếu năm nay có điều gì thú vị xảy ra, hy vọng tôi cũng có chút may mắn được góp mặt trong đó. ❤️',
-          duration: 0, // Dừng lại để hiện nút "Còn một điều nữa…"
-          pauseBefore: 600,
+          text: 'Năm mới rồi, chúc bạn mỗi ngày trôi qua đều thật dễ chịu. Có dịp rảnh thì mình lại cà phê, trò chuyện thêm nhé.',
+          duration: 0, // Dừng lại để hiện nút "Một lời nhắn nhỏ..."
+          pauseBefore: 500,
           style: 'highlight',
           fireworks: 2,
           showButtonAfter: true,
@@ -837,16 +831,16 @@
 
       // Giai đoạn 5 – Lời nhắn cuối cùng & Chữ ký viết tay
       stage5: {
-        buttonText: 'Còn một điều nữa…',
+        buttonText: 'Một lời nhắn nhỏ...',
         lines: [
-          'Thật ra, tôi đã dành một chút thời gian để chuẩn bị món quà nhỏ này. Không phải dịp gì quá lớn lao, chỉ là muốn bắt đầu năm mới bằng một điều dễ thương gửi đến bạn.',
-          'Chúc bạn 365 ngày thật rực rỡ và luôn tìm thấy niềm vui trong những điều bình dị nhất.',
-          'Còn chuyện năm nay chúng ta sẽ có thêm kỷ niệm gì… thôi, cứ để năm mới trả lời nhé! 😉❤️',
+          'Thật ra cũng không có dịp gì quá cầu kỳ, chỉ là đầu năm mới muốn gửi đến bạn một chút niềm vui nhỏ cho có không khí.',
+          'Hy vọng khi xem xong, bạn sẽ thấy ngày hôm nay nhẹ nhàng hơn một chút.',
+          'Chúc bạn 365 ngày sắp tới thật rực rỡ, gặp nhiều điều tốt đẹp và luôn bình an nhé!',
         ],
-        senderIntro: 'Một món quà nhỏ, một lời chúc thật lòng.',
+        senderIntro: 'Một lời chúc nhỏ đầu năm.',
         label: 'NGƯỜI GỬI:',
         senderName: 'LÊ PHONG PHÚ',
-        closing: 'Hy vọng năm nay sẽ có thêm nhiều điều thú vị dành cho chúng ta. ❤️',
+        closing: 'Chúc mừng năm mới 2027! ✨',
       },
     };
 
@@ -1414,7 +1408,6 @@
       isInWishSequence = false;
       tapAdvanceLayer.classList.remove('active');
       sequenceHud.classList.remove('visible');
-      backdrop.heartsActive = true;
       backdrop.burstWave(2);
 
       resetReveals(stages[5]);
