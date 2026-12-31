@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="description" content="A Little Wish For You – Một món quà nhỏ dành cho năm mới 2027." />
+  <title>A LITTLE WISH FOR YOU</title>
+
+  <!-- Google Fonts hỗ trợ đầy đủ tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET
+       ========================================================================== */
+    :root {
+      --bg-deep: #050505;
+      --white: #ffffff;
+      --gold: #e8d5a5;
+      --gold-soft: rgba(232, 213, 165, 0.72);
+      --pink: #f4b9c8;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sign: 'Dancing Script', cursive;
+      --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-deep);
+      color: var(--white);
+      font-family: var(--font-body);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. CANVAS LAYER (STARDUST, SOFT FIREWORKS, GOLD DUST & FLOATING HEARTS)
+       ========================================================================== */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       3. FLOATING CONTROLS (SOUND TOGGLE & SAFE BOTTOM TAP HINT)
+       ========================================================================== */
+    .sound-toggle {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
+      z-index: 60;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 213, 165, 0.38);
+      background: rgba(10, 10, 10, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .sound-toggle.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sound-toggle:hover,
+    .sound-toggle:active {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(232, 213, 165, 0.32);
+    }
+
+    .sound-toggle svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Đặt cao hơn thanh công cụ trình duyệt mobile để không bao giờ bị che */
+    .sequence-hud {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(84px, 12vh) + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .sequence-hud.visible {
+      opacity: 1;
+    }
+
+    .progress-track {
+      width: min(180px, 44vw);
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--gold));
+      transition: width 0.6s var(--ease-cinematic);
+    }
+
+    .tap-hint {
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      color: rgba(232, 213, 165, 0.58);
+      white-space: nowrap;
+    }
+
+    #tap-advance-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      cursor: pointer;
+    }
+
+    #tap-advance-layer.active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       4. UI STAGES (CRISP, ELEGANT TYPOGRAPHY)
+       ========================================================================== */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(28px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right))
+               calc(88px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left));
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.9s var(--ease-cinematic), visibility 0.9s var(--ease-cinematic);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .stage.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .stage-inner {
+      width: 100%;
+      max-width: 600px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .reveal-line {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.95s var(--ease-cinematic), transform 0.95s var(--ease-cinematic);
+    }
+
+    .reveal-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* --- STAGE 1: WELCOME --- */
+    .eyebrow {
+      font-size: clamp(0.66rem, 2.2vw, 0.78rem);
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 22px;
+    }
+
+    .intro-heart-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .intro-heart-glow {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 185, 200, 0.34) 0%, rgba(232, 213, 165, 0.14) 50%, transparent 74%);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    .intro-heart-svg {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      filter: drop-shadow(0 0 12px rgba(244, 185, 200, 0.7));
+      animation: heartbeat 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.92); opacity: 0.65; }
+      50% { transform: scale(1.16); opacity: 1; }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.1); }
+      60% { transform: scale(1.02); }
+      75% { transform: scale(1.07); }
+    }
+
+    .intro-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 6vw, 2.35rem);
+      font-weight: 400;
+      color: var(--gold);
+      text-shadow: 0 0 24px rgba(232, 213, 165, 0.32);
+      margin-bottom: 14px;
+    }
+
+    .intro-sub {
+      font-size: clamp(0.96rem, 3.6vw, 1.12rem);
+      font-weight: 300;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 420px;
+      margin-bottom: 14px;
+    }
+
+    .intro-curious {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1.02rem, 3.8vw, 1.22rem);
+      color: var(--pink);
+      text-shadow: 0 0 18px rgba(244, 185, 200, 0.3);
+      margin-bottom: 32px;
+    }
+
+    .btn-gift {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 213, 165, 0.65);
+      background: linear-gradient(135deg, rgba(232, 213, 165, 0.18), rgba(244, 185, 200, 0.1));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--gold);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(232, 213, 165, 0.22), inset 0 0 12px rgba(232, 213, 165, 0.08);
+      transition: transform 0.3s var(--ease-cinematic), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .btn-gift:hover,
+    .btn-gift:focus-visible {
+      transform: translateY(-2px) scale(1.02);
+      border-color: var(--gold);
+      box-shadow: 0 0 38px rgba(232, 213, 165, 0.48), 0 0 18px rgba(244, 185, 200, 0.28);
+      outline: none;
+    }
+
+    .btn-gift:active {
+      transform: scale(0.97);
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 9px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 213, 165, 0.32);
+      background: rgba(10, 10, 10, 0.5);
+      color: var(--gold-soft);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-subtle:hover,
+    .btn-subtle:focus-visible {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 16px rgba(232, 213, 165, 0.24);
+      outline: none;
+    }
+
+    /* --- STAGE 2: CRISP GLOWING 3-SECOND COUNTDOWN --- */
+    .countdown-num {
+      font-family: var(--font-display);
+      font-size: clamp(5.5rem, 26vw, 10rem);
+      font-weight: 700;
+      line-height: 1;
+      background: linear-gradient(135deg, #ffffff 0%, #fff6dc 45%, #e8d5a5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 28px rgba(232, 213, 165, 0.55));
+      opacity: 0;
+      transform: scale(0.65);
+    }
+
+    .countdown-num.pop {
+      animation: countdownPop 1s var(--ease-cinematic) forwards;
+    }
+
+    @keyframes countdownPop {
+      0% { opacity: 0; transform: scale(0.6); filter: drop-shadow(0 0 8px rgba(232, 213, 165, 0.2)); }
+      28% { opacity: 1; transform: scale(1.06); filter: drop-shadow(0 0 36px rgba(232, 213, 165, 0.72)); }
+      72% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 24px rgba(232, 213, 165, 0.48)); }
+      100% { opacity: 0; transform: scale(1.16); filter: drop-shadow(0 0 10px rgba(232, 213, 165, 0)); }
+    }
+
+    /* --- STAGE 3: CRISP "Happy New Year" (1 LINE) / "2027" (BELOW) --- */
+    .ny-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.85rem, 8.2vw, 4.4rem);
+      line-height: 1.15;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      background: linear-gradient(120deg, #ffffff 0%, #fff8e7 38%, #e8d5a5 75%, #fff5d6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px rgba(232, 213, 165, 0.45));
+      margin-bottom: 6px;
+    }
+
+    .ny-year {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.6rem, 11vw, 5.8rem);
+      line-height: 1.05;
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      color: var(--gold);
+      text-shadow: 0 0 28px rgba(232, 213, 165, 0.58), 0 0 54px rgba(232, 213, 165, 0.25);
+      margin-bottom: 22px;
+    }
+
+    .ny-sub {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1.02rem, 4vw, 1.38rem);
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 0 20px rgba(244, 185, 200, 0.35);
+      max-width: 480px;
+    }
+
+    /* --- STAGE 4: CRISP CINEMATIC WISHES & SUBTLE FLIRTING --- */
+    .wish-stage-text {
+      font-family: var(--font-body);
+      font-size: clamp(1.16rem, 4.7vw, 1.62rem);
+      font-weight: 300;
+      line-height: 1.72;
+      color: var(--white);
+      text-shadow: 0 0 26px rgba(255, 255, 255, 0.22);
+      max-width: 540px;
+      padding: 0 6px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.85s var(--ease-cinematic), transform 0.85s var(--ease-cinematic);
+    }
+
+    .wish-stage-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .wish-stage-text.style-display {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1.36rem, 5.4vw, 1.92rem);
+      color: var(--gold);
+      text-shadow: 0 0 28px rgba(232, 213, 165, 0.38);
+    }
+
+    .wish-stage-text.style-highlight {
+      font-family: var(--font-display);
+      font-size: clamp(1.24rem, 5vw, 1.76rem);
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(232, 213, 165, 0.42), 0 0 16px rgba(244, 185, 200, 0.22);
+    }
+
+    .wish-cta-wrap {
+      margin-top: 34px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.9s var(--ease-cinematic), transform 0.9s var(--ease-cinematic);
+    }
+
+    .wish-cta-wrap.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* --- STAGE 5: FINAL GLASSMORPHISM CARD & HANDWRITING SIGNATURE --- */
+    .stage-5-wrap {
+      justify-content: flex-start;
+      padding-top: calc(40px + env(safe-area-inset-top));
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
+    }
+
+    .finale-card {
+      width: 100%;
+      max-width: 560px;
+      padding: clamp(24px, 5vw, 38px) clamp(20px, 5vw, 34px);
+      border-radius: 22px;
+      border: 1px solid rgba(232, 213, 165, 0.22);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(232, 213, 165, 0.025));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.58), inset 0 0 24px rgba(232, 213, 165, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .final-line {
+      font-size: clamp(0.92rem, 3.6vw, 1.04rem);
+      font-weight: 300;
+      line-height: 1.75;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .final-line.accent {
+      color: var(--pink);
+      font-weight: 400;
+      text-shadow: 0 0 18px rgba(244, 185, 200, 0.3);
+    }
+
+    .finale-divider {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232, 213, 165, 0.6), transparent);
+      margin: 6px 0;
+    }
+
+    .sender-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .sender-intro {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(0.95rem, 3.6vw, 1.08rem);
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .sender-label {
+      font-size: 0.74rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-top: 4px;
+    }
+
+    /* Căn giữa tuyệt đối chữ ký và trái tim hồng trên cùng một hàng */
+    .signature-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      max-width: 100%;
+      margin: 2px auto;
+    }
+
+    .signature-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+    }
+
+    .signature-text {
+      display: inline-block;
+      font-family: var(--font-sign);
+      font-size: clamp(1.35rem, 6.2vw, 2.3rem);
+      font-weight: 700;
+      line-height: 1.2;
+      background: linear-gradient(120deg, #fff9ea 0%, #e8d5a5 48%, #fff6dc 72%, #d4b672 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 16px rgba(232, 213, 165, 0.45));
+      clip-path: inset(0 100% 0 0);
+      white-space: nowrap;
+    }
+
+    .signature-text.writing {
+      animation: handwriteReveal 2.6s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+    }
+
+    @keyframes handwriteReveal {
+      0% { clip-path: inset(0 100% 0 0); }
+      100% { clip-path: inset(0 0% 0 0); }
+    }
+
+    .pen-sparkle {
+      position: absolute;
+      top: 52%;
+      left: 0%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 14px 4px rgba(232, 213, 165, 0.95), 0 0 24px 8px rgba(244, 185, 200, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .pen-sparkle.writing {
+      animation: penGlide 2.6s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+    }
+
+    @keyframes penGlide {
+      0% { left: 2%; opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      8% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      92% { left: 98%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { left: 100%; opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+    }
+
+    .signature-heart {
+      flex-shrink: 0;
+      font-size: clamp(1rem, 4.2vw, 1.35rem);
+      line-height: 1;
+      color: var(--pink);
+      opacity: 0;
+      transform: scale(0.4);
+      text-shadow: 0 0 12px rgba(244, 185, 200, 0.8);
+      transition: opacity 0.9s var(--ease-cinematic), transform 0.9s var(--ease-cinematic);
+    }
+
+    .signature-heart.show {
+      opacity: 1;
+      transform: scale(1);
+      animation: heartbeat 2.4s ease-in-out infinite 0.9s;
+    }
+
+    .sender-closing {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(0.94rem, 3.6vw, 1.1rem);
+      line-height: 1.6;
+      color: var(--gold);
+      text-shadow: 0 0 16px rgba(232, 213, 165, 0.3);
+      margin-top: 4px;
+    }
+
+    .replay-wrap {
+      margin-top: 12px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-heart-glow, .intro-heart-svg, .signature-heart.show {
+        animation: none !important;
+      }
+      .signature-text.writing {
+        animation: none;
+        clip-path: inset(0 0 0 0);
+      }
+      .pen-sparkle.writing {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Nền bụi sao, pháo hoa tinh tế, bụi vàng & tim bay nhẹ -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Lớp chạm toàn màn hình để chuyển nhanh câu chúc -->
+  <div id="tap-advance-layer" aria-label="Chạm để xem câu tiếp theo"></div>
+
+  <!-- Nút bật/tắt âm thanh -->
+  <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Bật hoặc tắt nhạc nền">
+    <svg id="icon-sound-on" viewBox="0 0 24 24">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="icon-sound-off" viewBox="0 0 24 24" style="display: none;">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- Thanh tiến trình & gợi ý chạm -->
+  <div id="sequence-hud" class="sequence-hud" aria-hidden="true">
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+    <span class="tap-hint">Chạm màn hình để tiếp tục</span>
+  </div>
+
+  <!-- Các giai đoạn trải nghiệm -->
+  <main class="ui-layer">
+    <!-- STAGE 1: MÀN HÌNH CHÀO -->
+    <section id="stage-1" class="stage active" aria-label="Màn hình chào">
+      <div class="stage-inner">
+        <p id="s1-eyebrow" class="eyebrow reveal-line"></p>
+        <div id="s1-heart" class="intro-heart-wrap reveal-line">
+          <div class="intro-heart-glow"></div>
+          <svg class="intro-heart-svg" viewBox="0 0 32 32" fill="none">
+            <path
+              d="M16 27.2C15.6 27.2 15.2 27.05 14.9 26.78C13.8 25.8 4.5 17.5 4.5 11.4C4.5 7.7 7.3 4.8 10.9 4.8C13.1 4.8 15 5.9 16 7.6C17 5.9 18.9 4.8 21.1 4.8C24.7 4.8 27.5 7.7 27.5 11.4C27.5 17.5 18.2 25.8 17.1 26.78C16.8 27.05 16.4 27.2 16 27.2Z"
+              fill="url(#heartGrad)"
+            />
+            <defs>
+              <linearGradient id="heartGrad" x1="4.5" y1="4.8" x2="27.5" y2="27.2" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F4B9C8" />
+                <stop offset="1" stop-color="#E8D5A5" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 id="s1-title" class="intro-title reveal-line"></h1>
+        <p id="s1-sub" class="intro-sub reveal-line"></p>
+        <p id="s1-curious" class="intro-curious reveal-line"></p>
+        <div id="s1-btn-wrap" class="reveal-line">
+          <button id="btn-open-gift" class="btn-gift" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: ĐẾM NGƯỢC 3 GIÂY SẮC NÉT -->
+    <section id="stage-countdown" class="stage" aria-label="Đếm ngược">
+      <div class="stage-inner">
+        <div id="countdown-num" class="countdown-num">3</div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: HAPPY NEW YEAR / 2027 SẮC NÉT -->
+    <section id="stage-newyear" class="stage" aria-label="Chúc mừng năm mới 2027">
+      <div class="stage-inner">
+        <h2 id="ny-title" class="ny-title reveal-line">Happy New Year</h2>
+        <div id="ny-year" class="ny-year reveal-line">2027</div>
+        <p id="ny-sub" class="ny-sub reveal-line"></p>
+      </div>
+    </section>
+
+    <!-- STAGE 4: CHUỖI LỜI CHÚC & THẢ THÍNH SẮC NÉT -->
+    <section id="stage-wishes" class="stage" aria-label="Lời chúc năm mới">
+      <div class="stage-inner">
+        <p id="wish-text" class="wish-stage-text"></p>
+        <div id="wish-cta-wrap" class="wish-cta-wrap">
+          <button id="btn-one-more" class="btn-gift" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 5: LỜI NHẮN CUỐI CÙNG & CHỮ KÝ VIẾT TAY -->
+    <section id="stage-5" class="stage stage-5-wrap" aria-label="Lời nhắn cuối cùng và người gửi">
+      <div class="stage-inner">
+        <div class="finale-card">
+          <p id="s5-line-1" class="final-line reveal-line"></p>
+          <p id="s5-line-2" class="final-line reveal-line"></p>
+          <p id="s5-line-3" class="final-line accent reveal-line"></p>
+
+          <div id="s5-divider" class="finale-divider reveal-line"></div>
+
+          <div class="sender-box">
+            <p id="s5-intro" class="sender-intro reveal-line"></p>
+            <p id="s5-label" class="sender-label reveal-line"></p>
+            <div class="signature-row">
+              <div class="signature-stage">
+                <span id="s5-signature" class="signature-text"></span>
+                <span id="s5-pen-sparkle" class="pen-sparkle" aria-hidden="true"></span>
+              </div>
+              <span id="s5-sign-heart" class="signature-heart" aria-hidden="true">♥</span>
+            </div>
+            <p id="s5-closing" class="sender-closing reveal-line"></p>
+          </div>
+
+          <div id="s5-replay-wrap" class="replay-wrap reveal-line">
+            <button id="btn-replay" class="btn-subtle" type="button">Xem lại từ đầu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       KHU VỰC CẤU HÌNH NỘI DUNG (CHỈNH SỬA DỄ DÀNG TẠI ĐÂY)
+       ========================================================================== */
+    const SITE_CONFIG = {
+      siteTitle: 'A LITTLE WISH FOR YOU',
+
+      colors: {
+        white: '255, 255, 255',
+        gold: '232, 213, 165',
+        pink: '244, 185, 200',
+      },
+
+      // Giai đoạn 1 – Màn hình chào
+      stage1: {
+        eyebrow: 'A LITTLE WISH FOR YOU',
+        title: 'Chào bạn!',
+        subtitle: 'Có một chút bất ngờ muốn dành cho bạn trong dịp năm mới…',
+        curious: 'Bạn có tò mò không?',
+        buttonText: 'Mở món quà ❤️',
+      },
+
+      // Giai đoạn 2 – Đếm ngược 3 giây sắc nét
+      countdown: [
+        { num: '3', duration: 1000, fireworks: 1 },
+        { num: '2', duration: 1000, fireworks: 1 },
+        { num: '1', duration: 1000, fireworks: 2 },
+      ],
+
+      // Giai đoạn 3 – Tiêu đề Happy New Year (1 hàng) / 2027 (hàng dưới)
+      newYearReveal: {
+        title: 'Happy New Year',
+        year: '2027',
+        subtitle: 'Gửi một cô gái khá đặc biệt trong những ngày tháng của tôi. ❤️',
+        duration: 3400,
+        fireworks: 4,
+      },
+
+      // Giai đoạn 4 – Lời chúc tự nhiên & Thả thính tinh tế (Tôi – Bạn)
+      wishSequence: [
+        {
+          text: 'Chúc bạn một năm mới thật nhiều niềm vui, luôn xinh đẹp, bình an và gặp thật nhiều may mắn.',
+          duration: 4200,
+          style: 'normal',
+          fireworks: 1,
+        },
+        {
+          text: 'Mọi dự định bạn đang ấp ủ cứ thế mà suôn sẻ nhé. Ngày mệt mỏi ít đi, nụ cười thì nhiều thêm.',
+          duration: 4400,
+          style: 'normal',
+          fireworks: 2,
+        },
+        {
+          text: 'À, có một điều tôi muốn nói…',
+          duration: 3000,
+          pauseBefore: 700,
+          style: 'display',
+          fireworks: 0,
+        },
+        {
+          text: 'Tôi không biết năm mới sẽ mang đến điều gì, nhưng hy vọng chúng ta sẽ có thêm nhiều dịp trò chuyện, gặp gỡ và hiểu nhau hơn.',
+          duration: 4800,
+          style: 'normal',
+          fireworks: 1,
+        },
+        {
+          text: 'Và nếu năm nay có điều gì thú vị xảy ra, hy vọng tôi cũng có chút may mắn được góp mặt trong đó. ❤️',
+          duration: 0, // Dừng lại để hiện nút "Còn một điều nữa…"
+          pauseBefore: 600,
+          style: 'highlight',
+          fireworks: 2,
+          showButtonAfter: true,
+        },
+      ],
+
+      // Giai đoạn 5 – Lời nhắn cuối cùng & Chữ ký viết tay
+      stage5: {
+        buttonText: 'Còn một điều nữa…',
+        lines: [
+          'Thật ra, tôi đã dành một chút thời gian để chuẩn bị món quà nhỏ này. Không phải dịp gì quá lớn lao, chỉ là muốn bắt đầu năm mới bằng một điều dễ thương gửi đến bạn.',
+          'Chúc bạn 365 ngày thật rực rỡ và luôn tìm thấy niềm vui trong những điều bình dị nhất.',
+          'Còn chuyện năm nay chúng ta sẽ có thêm kỷ niệm gì… thôi, cứ để năm mới trả lời nhé! 😉❤️',
+        ],
+        senderIntro: 'Một món quà nhỏ, một lời chúc thật lòng.',
+        label: 'NGƯỜI GỬI:',
+        senderName: 'LÊ PHONG PHÚ',
+        closing: 'Hy vọng năm nay sẽ có thêm nhiều điều thú vị dành cho chúng ta. ❤️',
+      },
+    };
+
+    /* ==========================================================================
+       TIỆN ÍCH & QUẢN LÝ TIMERS
+       ========================================================================== */
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeTimers = [];
+
+    function schedule(fn, delay) {
+      const id = setTimeout(fn, delay);
+      activeTimers.push(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      activeTimers.forEach((id) => clearTimeout(id));
+      activeTimers = [];
+    }
+
+    /* ==========================================================================
+       WEB AUDIO API – NHẠC PIANO NHẸ NHÀNG & CHUÔNG ĐẾM NGƯỢC
+       ========================================================================== */
+    class AmbientPianoAudio {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.isMuted = false;
+        this.isPlaying = false;
+        this.chordIdx = 0;
+        this.chords = [
+          [174.61, 220.0, 261.63, 329.63, 440.0], // Fmaj7
+          [196.0, 246.94, 293.66, 329.63, 392.0], // G6
+          [164.81, 196.0, 246.94, 293.66, 392.0], // Em7
+          [220.0, 261.63, 329.63, 392.0, 493.88], // Am9
+        ];
+      }
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.master = this.ctx.createGain();
+          this.master.gain.setValueAtTime(this.isMuted ? 0 : 0.26, this.ctx.currentTime);
+          this.master.connect(this.ctx.destination);
+        } catch (e) {
+          console.warn('AudioContext unavailable:', e);
+        }
+      }
+
+      playNote(freq, startTime, duration = 2.8, vol = 0.14) {
+        if (!this.ctx || !this.master) return;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        const subGain = this.ctx.createGain();
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, startTime);
+        filter.frequency.exponentialRampToValueAtTime(340, startTime + duration);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(vol, startTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+        subGain.gain.setValueAtTime(0.15, startTime);
+
+        osc1.connect(filter);
+        osc2.connect(subGain);
+        subGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.master);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(startTime + duration + 0.05);
+        osc2.stop(startTime + duration + 0.05);
+      }
+
+      startMusic() {
+        this.init();
+        if (!this.ctx || this.isPlaying) return;
+        this.isPlaying = true;
+        this.loopChord();
+      }
+
+      loopChord() {
+        if (!this.isPlaying || !this.ctx) return;
+        const now = this.ctx.currentTime + 0.05;
+        const chord = this.chords[this.chordIdx % this.chords.length];
+        this.chordIdx++;
+        chord.forEach((f, i) => this.playNote(f, now + i * 0.44, 3.2, i === 0 ? 0.16 : 0.1));
+        setTimeout(() => this.loopChord(), 3800);
+      }
+
+      playChime(num) {
+        this.init();
+        if (!this.ctx || !this.master) return;
+        const map = { 3: 587.33, 2: 659.25, 1: 880.0 };
+        this.playNote(map[num] || 659.25, this.ctx.currentTime, 1.35, 0.2);
+      }
+
+      playBurstChord() {
+        this.init();
+        if (!this.ctx || !this.master) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playNote(f, now + i * 0.1, 2.5, 0.13));
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        if (this.ctx && this.master) {
+          this.master.gain.setTargetAtTime(this.isMuted ? 0 : 0.26, this.ctx.currentTime, 0.08);
+        }
+        return this.isMuted;
+      }
+    }
+
+    const audio = new AmbientPianoAudio();
+
+    /* ==========================================================================
+       CANVAS: STARDUST, SOFT FIREWORKS, GOLD DUST & FLOATING HEARTS
+       ========================================================================== */
+    class StarlightBackdrop {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.w = 0;
+        this.h = 0;
+        this.stars = [];
+        this.rockets = [];
+        this.sparks = [];
+        this.hearts = [];
+        this.fireworksActive = false;
+        this.heartsActive = false;
+        this.lastAutoLaunch = 0;
+        this.lastHeartSpawn = 0;
+        this.resize();
+        this.initStars();
+      }
+
+      resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.w = window.innerWidth;
+        this.h = window.innerHeight;
+        this.canvas.width = Math.floor(this.w * dpr);
+        this.canvas.height = Math.floor(this.h * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      initStars() {
+        const count = prefersReducedMotion ? 28 : Math.min(110, Math.max(55, Math.floor((this.w * this.h) / 10000)));
+        this.stars = Array.from({ length: count }, () => ({
+          x: Math.random() * this.w,
+          y: Math.random() * this.h,
+          r: Math.random() * 1.2 + 0.35,
+          vx: (Math.random() - 0.5) * 0.08,
+          vy: -(Math.random() * 0.14 + 0.04),
+          alpha: Math.random() * 0.55 + 0.15,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.018 + 0.006,
+          color: Math.random() < 0.58 ? SITE_CONFIG.colors.gold : SITE_CONFIG.colors.white,
+        }));
+      }
+
+      launchFirework(targetX = null, targetY = null) {
+        if (prefersReducedMotion) return;
+        const x = targetX !== null ? targetX : this.w * (0.14 + Math.random() * 0.72);
+        const ty = targetY !== null ? targetY : this.h * (0.14 + Math.random() * 0.38);
+        const palette = [SITE_CONFIG.colors.gold, SITE_CONFIG.colors.pink, SITE_CONFIG.colors.white];
+        const color = palette[Math.floor(Math.random() * palette.length)];
+
+        this.rockets.push({
+          x,
+          y: this.h + 10,
+          vx: (Math.random() - 0.5) * 0.65,
+          vy: -(Math.sqrt(2 * 0.11 * (this.h - ty)) + 0.7),
+          ty,
+          color,
+          trail: [],
+        });
+      }
+
+      burstWave(count = 2) {
+        if (prefersReducedMotion || count <= 0) return;
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => this.launchFirework(), i * 320);
+        }
+      }
+
+      explode(x, y, color) {
+        const sparkCount = this.w < 640 ? 38 : 54;
+        for (let i = 0; i < sparkCount; i++) {
+          const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.22;
+          const speed = Math.random() * 2.6 + 0.75;
+          this.sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 0.9,
+            decay: Math.random() * 0.015 + 0.011,
+            size: Math.random() * 1.45 + 0.6,
+            color: Math.random() < 0.25 ? SITE_CONFIG.colors.white : color,
+          });
+        }
+      }
+
+      burstGoldDust(cx = this.w / 2, cy = this.h / 2, count = 48) {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 3.4 + 0.8;
+          this.sparks.push({
+            x: cx + (Math.random() - 0.5) * 36,
+            y: cy + (Math.random() - 0.5) * 24,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.35,
+            alpha: 0.95,
+            decay: Math.random() * 0.014 + 0.009,
+            size: Math.random() * 1.7 + 0.65,
+            color: Math.random() < 0.7 ? SITE_CONFIG.colors.gold : SITE_CONFIG.colors.white,
+          });
+        }
+      }
+
+      spawnHeart() {
+        if (prefersReducedMotion) return;
+        this.hearts.push({
+          x: this.w * (0.1 + Math.random() * 0.8),
+          y: this.h + 16,
+          size: Math.random() * 7 + 7,
+          vy: -(Math.random() * 0.65 + 0.4),
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: Math.random() * 0.022 + 0.01,
+          alpha: Math.random() * 0.32 + 0.2,
+          color: Math.random() < 0.68 ? SITE_CONFIG.colors.pink : SITE_CONFIG.colors.gold,
+        });
+      }
+
+      drawHeart(ctx, x, y, size, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = `rgba(${color}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        const topCurveHeight = size * 0.3;
+        ctx.moveTo(0, topCurveHeight);
+        ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+        ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.25, 0, size);
+        ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.25, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+        ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      render(now) {
+        const ctx = this.ctx;
+        ctx.fillStyle = 'rgba(5, 5, 5, 0.32)';
+        ctx.fillRect(0, 0, this.w, this.h);
+
+        // Bụi sao chuyển động nhẹ
+        for (const s of this.stars) {
+          s.phase += s.speed;
+          if (!prefersReducedMotion) {
+            s.x += s.vx;
+            s.y += s.vy;
+            if (s.y < -4) s.y = this.h + 4;
+            if (s.x < -4) s.x = this.w + 4;
+            if (s.x > this.w + 4) s.x = -4;
+          }
+          const twinkle = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.color}, ${twinkle.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        // Pháo hoa nhẹ định kỳ
+        if (this.fireworksActive && !prefersReducedMotion && now - this.lastAutoLaunch > 2200) {
+          this.lastAutoLaunch = now;
+          this.launchFirework();
+        }
+
+        // Trái tim nhỏ bay nhẹ ở Giai đoạn 5
+        if (this.heartsActive && !prefersReducedMotion && now - this.lastHeartSpawn > 750) {
+          this.lastHeartSpawn = now;
+          this.spawnHeart();
+        }
+
+        for (let i = this.hearts.length - 1; i >= 0; i--) {
+          const h = this.hearts[i];
+          h.y += h.vy;
+          h.swayPhase += h.swaySpeed;
+          const x = h.x + Math.sin(h.swayPhase) * 14;
+          if (h.y < -20) {
+            this.hearts.splice(i, 1);
+            continue;
+          }
+          const fade = h.y < this.h * 0.25 ? (h.y / (this.h * 0.25)) * h.alpha : h.alpha;
+          this.drawHeart(ctx, x, h.y, h.size, h.color, Math.max(0, fade));
+        }
+
+        // Tên lửa pháo hoa
+        for (let i = this.rockets.length - 1; i >= 0; i--) {
+          const r = this.rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 6) r.trail.shift();
+
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.11;
+
+          ctx.beginPath();
+          for (let t = 0; t < r.trail.length; t++) {
+            const pt = r.trail[t];
+            if (t === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.strokeStyle = `rgba(${r.color}, 0.45)`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          if (r.vy >= -0.4 || r.y <= r.ty) {
+            this.explode(r.x, r.y, r.color);
+            this.rockets.splice(i, 1);
+          }
+        }
+
+        // Tia sáng pháo hoa & bụi vàng
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const sp = this.sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vx *= 0.965;
+          sp.vy = sp.vy * 0.965 + 0.028;
+          sp.alpha -= sp.decay;
+
+          if (sp.alpha <= 0.02) {
+            this.sparks.splice(i, 1);
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${sp.color}, ${(sp.alpha * 0.78).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    /* ==========================================================================
+       ĐIỀU PHỐI TOÀN BỘ 5 GIAI ĐOẠN TRẢI NGHIỆM
+       ========================================================================== */
+    const backdrop = new StarlightBackdrop(document.getElementById('bg-canvas'));
+
+    const stages = {
+      1: document.getElementById('stage-1'),
+      countdown: document.getElementById('stage-countdown'),
+      newyear: document.getElementById('stage-newyear'),
+      wishes: document.getElementById('stage-wishes'),
+      5: document.getElementById('stage-5'),
+    };
+
+    const soundToggleBtn = document.getElementById('sound-toggle');
+    const iconSoundOn = document.getElementById('icon-sound-on');
+    const iconSoundOff = document.getElementById('icon-sound-off');
+    const tapAdvanceLayer = document.getElementById('tap-advance-layer');
+    const sequenceHud = document.getElementById('sequence-hud');
+    const progressFill = document.getElementById('progress-fill');
+    const countdownNumEl = document.getElementById('countdown-num');
+    const wishTextEl = document.getElementById('wish-text');
+    const wishCtaWrap = document.getElementById('wish-cta-wrap');
+
+    let wishIndex = -1;
+    let isInWishSequence = false;
+
+    function hydrateContent() {
+      document.title = SITE_CONFIG.siteTitle;
+
+      // Stage 1
+      document.getElementById('s1-eyebrow').textContent = SITE_CONFIG.stage1.eyebrow;
+      document.getElementById('s1-title').textContent = SITE_CONFIG.stage1.title;
+      document.getElementById('s1-sub').textContent = SITE_CONFIG.stage1.subtitle;
+      document.getElementById('s1-curious').textContent = SITE_CONFIG.stage1.curious;
+      document.getElementById('btn-open-gift').textContent = SITE_CONFIG.stage1.buttonText;
+
+      // Stage 3
+      document.getElementById('ny-title').textContent = SITE_CONFIG.newYearReveal.title;
+      document.getElementById('ny-year').textContent = SITE_CONFIG.newYearReveal.year;
+      document.getElementById('ny-sub').textContent = SITE_CONFIG.newYearReveal.subtitle;
+
+      // Stage 5
+      document.getElementById('btn-one-more').textContent = SITE_CONFIG.stage5.buttonText;
+      SITE_CONFIG.stage5.lines.forEach((line, i) => {
+        const el = document.getElementById(`s5-line-${i + 1}`);
+        if (el) el.textContent = line;
+      });
+      document.getElementById('s5-intro').textContent = SITE_CONFIG.stage5.senderIntro;
+      document.getElementById('s5-label').textContent = SITE_CONFIG.stage5.label;
+      document.getElementById('s5-signature').textContent = SITE_CONFIG.stage5.senderName;
+      document.getElementById('s5-closing').textContent = SITE_CONFIG.stage5.closing;
+    }
+
+    function showStage(key) {
+      Object.entries(stages).forEach(([k, el]) => {
+        if (k === String(key)) {
+          el.classList.add('active');
+          el.scrollTop = 0;
+        } else {
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    function resetReveals(container) {
+      container.querySelectorAll('.reveal-line, .signature-heart').forEach((el) => el.classList.remove('show'));
+      const sig = document.getElementById('s5-signature');
+      const pen = document.getElementById('s5-pen-sparkle');
+      if (sig) sig.classList.remove('writing');
+      if (pen) pen.classList.remove('writing');
+    }
+
+    function revealEl(id, delay) {
+      schedule(() => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('show');
+      }, delay);
+    }
+
+    // --- STAGE 1: WELCOME ---
+    function runStage1() {
+      clearAllTimers();
+      isInWishSequence = false;
+      backdrop.fireworksActive = false;
+      backdrop.heartsActive = false;
+      backdrop.hearts = [];
+      tapAdvanceLayer.classList.remove('active');
+      sequenceHud.classList.remove('visible');
+      wishCtaWrap.classList.remove('visible');
+      wishTextEl.classList.remove('visible');
+
+      resetReveals(stages[1]);
+      showStage(1);
+
+      revealEl('s1-eyebrow', 180);
+      revealEl('s1-heart', 400);
+      revealEl('s1-title', 700);
+      revealEl('s1-sub', 1100);
+      revealEl('s1-curious', 1650);
+      revealEl('s1-btn-wrap', 2150);
+    }
+
+    // --- STAGE 2: 3-SECOND CRISP COUNTDOWN ---
+    function runStage2Countdown() {
+      clearAllTimers();
+      showStage('countdown');
+      backdrop.fireworksActive = true;
+
+      let elapsed = 100;
+      SITE_CONFIG.countdown.forEach((step) => {
+        schedule(() => {
+          countdownNumEl.classList.remove('pop');
+          countdownNumEl.textContent = step.num;
+          void countdownNumEl.offsetWidth;
+          countdownNumEl.classList.add('pop');
+          audio.playChime(Number(step.num));
+          backdrop.burstGoldDust(window.innerWidth / 2, window.innerHeight / 2, 34);
+          backdrop.burstWave(step.fireworks);
+        }, elapsed);
+        elapsed += step.duration;
+      });
+
+      schedule(() => {
+        runStage3NewYearReveal();
+      }, elapsed + 100);
+    }
+
+    // --- STAGE 3: CRISP "Happy New Year" / "2027" REVEAL ---
+    function runStage3NewYearReveal() {
+      clearAllTimers();
+      resetReveals(stages.newyear);
+      showStage('newyear');
+      audio.playBurstChord();
+      backdrop.burstGoldDust(window.innerWidth / 2, window.innerHeight / 2, 72);
+      backdrop.burstWave(SITE_CONFIG.newYearReveal.fireworks);
+
+      revealEl('ny-title', 120);
+      revealEl('ny-year', 320);
+      revealEl('ny-sub', 750);
+
+      schedule(() => {
+        startWishSequence();
+      }, SITE_CONFIG.newYearReveal.duration + 750);
+    }
+
+    // --- STAGE 4: CRISP HTML/CSS WISHES & SUBTLE FLIRTING ---
+    function startWishSequence() {
+      isInWishSequence = true;
+      wishIndex = -1;
+      wishCtaWrap.classList.remove('visible');
+      wishTextEl.classList.remove('visible');
+      showStage('wishes');
+      tapAdvanceLayer.classList.add('active');
+      sequenceHud.classList.add('visible');
+      advanceWish();
+    }
+
+    function advanceWish() {
+      clearAllTimers();
+      const list = SITE_CONFIG.wishSequence;
+      if (wishIndex + 1 >= list.length) return;
+
+      wishIndex++;
+      const item = list[wishIndex];
+      progressFill.style.width = `${((wishIndex + 1) / list.length) * 100}%`;
+
+      wishTextEl.classList.remove('visible');
+      wishCtaWrap.classList.remove('visible');
+
+      const fadeGap = wishIndex === 0 ? 120 : 520 + (item.pauseBefore || 0);
+
+      schedule(() => {
+        wishTextEl.className = 'wish-stage-text';
+        if (item.style === 'display') wishTextEl.classList.add('style-display');
+        if (item.style === 'highlight') wishTextEl.classList.add('style-highlight');
+        wishTextEl.textContent = item.text;
+
+        requestAnimationFrame(() => {
+          wishTextEl.classList.add('visible');
+        });
+
+        if (item.fireworks) {
+          backdrop.burstWave(item.fireworks);
+        }
+
+        if (item.showButtonAfter) {
+          isInWishSequence = false;
+          tapAdvanceLayer.classList.remove('active');
+          sequenceHud.classList.remove('visible');
+          schedule(() => {
+            wishCtaWrap.classList.add('visible');
+          }, 1200);
+        } else if (item.duration > 0) {
+          schedule(() => {
+            advanceWish();
+          }, item.duration);
+        }
+      }, fadeGap);
+    }
+
+    // --- STAGE 5: FINAL CARD & HANDWRITING SIGNATURE ---
+    function runStage5() {
+      clearAllTimers();
+      isInWishSequence = false;
+      tapAdvanceLayer.classList.remove('active');
+      sequenceHud.classList.remove('visible');
+      backdrop.heartsActive = true;
+      backdrop.burstWave(2);
+
+      resetReveals(stages[5]);
+      showStage(5);
+
+      revealEl('s5-line-1', 300);
+      revealEl('s5-line-2', 1450);
+      revealEl('s5-line-3', 2650);
+      revealEl('s5-divider', 3700);
+      revealEl('s5-intro', 4150);
+      revealEl('s5-label', 4900);
+
+      schedule(() => {
+        document.getElementById('s5-signature').classList.add('writing');
+        document.getElementById('s5-pen-sparkle').classList.add('writing');
+      }, 5450);
+
+      revealEl('s5-sign-heart', 7600);
+      revealEl('s5-closing', 8100);
+      revealEl('s5-replay-wrap', 9000);
+    }
+
+    /* ==========================================================================
+       SỰ KIỆN TƯƠNG TÁC & ANIMATION LOOP
+       ========================================================================== */
+    document.getElementById('btn-open-gift').addEventListener('click', () => {
+      audio.startMusic();
+      soundToggleBtn.classList.add('visible');
+      runStage2Countdown();
+    });
+
+    tapAdvanceLayer.addEventListener('click', () => {
+      if (isInWishSequence) {
+        advanceWish();
+      }
+    });
+
+    document.getElementById('btn-one-more').addEventListener('click', () => {
+      runStage5();
+    });
+
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      runStage1();
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      const muted = audio.toggleMute();
+      iconSoundOn.style.display = muted ? 'none' : 'block';
+      iconSoundOff.style.display = muted ? 'block' : 'none';
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        backdrop.resize();
+        backdrop.initStars();
+      }, 140);
+    });
+
+    function animate(now) {
+      backdrop.render(now);
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      hydrateContent();
+      const startApp = () => {
+        requestAnimationFrame(animate);
+        runStage1();
+      };
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(startApp);
+      } else {
+        startApp();
+      }
+    };
+  </script>
+</body>
+</html>
