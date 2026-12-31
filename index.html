@@ -114,7 +114,7 @@
     .sequence-hud {
       position: fixed;
       left: 50%;
-      bottom: calc(max(84px, 12vh) + env(safe-area-inset-bottom));
+      bottom: max(2.8rem, env(safe-area-inset-bottom) + 1.8rem);
       transform: translateX(-50%);
       z-index: 30;
       display: flex;
@@ -275,12 +275,30 @@
     }
 
     .intro-sub {
-      font-size: clamp(0.96rem, 3.6vw, 1.12rem);
+      font-size: clamp(1rem, 4vw, 1.15rem);
       font-weight: 300;
-      line-height: 1.7;
+      line-height: 1.75;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
       color: rgba(255, 255, 255, 0.88);
-      max-width: 420px;
-      margin-bottom: 14px;
+      max-width: min(88vw, 460px);
+      margin-bottom: 28px;
+    }
+
+    .intro-curious {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1.02rem, 3.8vw, 1.22rem);
+      color: var(--pink);
+      text-shadow: 0 0 18px rgba(244, 185, 200, 0.3);
+      margin-bottom: 32px;
+    }
+
+    .intro-curious:empty,
+    .ny-sub:empty,
+    .sender-closing:empty {
+      display: none;
+      margin: 0;
     }
 
     .intro-curious {
@@ -383,7 +401,7 @@
     .ny-title {
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: clamp(1.85rem, 8.2vw, 4.4rem);
+      font-size: clamp(2rem, 8.8vw, 4.2rem);
       line-height: 1.15;
       letter-spacing: 0.03em;
       white-space: nowrap;
@@ -394,17 +412,41 @@
       filter: drop-shadow(0 0 22px rgba(232, 213, 165, 0.45));
       margin-bottom: 6px;
     }
+    /* --- STAGE 4: CRISP CINEMATIC WISHES --- */
+    .wish-stage-text {
+      font-family: var(--font-body);
+      font-size: clamp(1.02rem, 4.1vw, 1.3rem);
+      font-weight: 300;
+      line-height: 1.75;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
+      color: var(--white);
+      text-shadow: 0 0 26px rgba(255, 255, 255, 0.22);
+      max-width: min(88vw, 460px);
+      padding: 0 4px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.85s var(--ease-cinematic), transform 0.85s var(--ease-cinematic);
+    }
 
-    .ny-year {
+    .wish-stage-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .wish-stage-text.style-display {
       font-family: var(--font-display);
-      font-weight: 700;
-      font-size: clamp(2.6rem, 11vw, 5.8rem);
-      line-height: 1.05;
-      letter-spacing: 0.14em;
-      padding-left: 0.14em;
+      font-style: italic;
+      font-size: clamp(1.2rem, 4.8vw, 1.65rem);
       color: var(--gold);
-      text-shadow: 0 0 28px rgba(232, 213, 165, 0.58), 0 0 54px rgba(232, 213, 165, 0.25);
-      margin-bottom: 22px;
+      text-shadow: 0 0 28px rgba(232, 213, 165, 0.38);
+    }
+
+    .wish-stage-text.style-highlight {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 4.4vw, 1.45rem);
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(232, 213, 165, 0.42);
     }
 
     .ny-sub {
@@ -490,10 +532,19 @@
     }
 
     .final-line {
-      font-size: clamp(0.92rem, 3.6vw, 1.04rem);
+      font-size: clamp(0.95rem, 3.7vw, 1.06rem);
       font-weight: 300;
       line-height: 1.75;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
+      max-width: min(88vw, 460px);
       color: rgba(255, 255, 255, 0.92);
+    }
+
+    .final-line.accent {
+      color: var(--gold);
+      font-weight: 400;
+      text-shadow: 0 0 18px rgba(232, 213, 165, 0.3);
     }
 
     .final-line.accent {
@@ -521,6 +572,8 @@
       font-family: var(--font-display);
       font-style: italic;
       font-size: clamp(0.95rem, 3.6vw, 1.08rem);
+      line-height: 1.6;
+      text-wrap: balance;
       color: rgba(255, 255, 255, 0.85);
     }
 
@@ -553,7 +606,7 @@
     .signature-text {
       display: inline-block;
       font-family: var(--font-sign);
-      font-size: clamp(1.35rem, 6.2vw, 2.3rem);
+      font-size: clamp(1.35rem, 6vw, 2.2rem);
       font-weight: 700;
       line-height: 1.2;
       background: linear-gradient(120deg, #fff9ea 0%, #e8d5a5 48%, #fff6dc 72%, #d4b672 100%);
@@ -778,9 +831,9 @@
       stage1: {
         eyebrow: 'A LITTLE WISH FOR YOU',
         title: 'Chào bạn!',
-        subtitle: 'Có một lời chúc nhỏ cho dịp năm mới...',
-        curious: 'Bạn mở xem thử nhé?',
-        buttonText: 'Mở lời chúc ✨',
+        subtitle: 'Có một lời chúc nhỏ<br>muốn gửi đến bạn nhân dịp năm mới.',
+        curious: '',
+        buttonText: 'Mở lời chúc ✦',
       },
 
       // Giai đoạn 2 – Đếm ngược 3 giây sắc nét
@@ -799,29 +852,29 @@
         fireworks: 4,
       },
 
-      // Giai đoạn 4 – Lời chúc năm mới nhẹ nhàng, tự nhiên (Tôi – Bạn)
+      // Giai đoạn 4 – Lời chúc năm mới nhẹ nhàng, ngắt dòng cân đối (Tôi – Bạn)
       wishSequence: [
         {
-          text: 'Chúc bạn một năm 2027 thật nhiều sức khỏe, bình an và luôn giữ được năng lượng tích cực.',
+          text: 'Chúc bạn một năm mới<br>nhiều sức khỏe, bình an<br>và luôn giữ được sự nhẹ nhàng<br>trong từng ngày.',
           duration: 4200,
           style: 'normal',
           fireworks: 1,
         },
         {
-          text: 'Mong rằng những dự định bạn đang ấp ủ sẽ dần suôn sẻ, công việc nhẹ nhàng hơn và những ngày vui sẽ luôn nhiều hơn ngày mệt.',
+          text: 'Mong những dự định bạn đang ấp ủ<br>sẽ dần đi đúng hướng,<br>bớt đi những ngày mệt mỏi<br>và thêm nhiều niềm vui nhỏ.',
           duration: 4600,
           style: 'normal',
           fireworks: 2,
         },
         {
-          text: 'Hy vọng năm mới sẽ mang đến cho bạn nhiều trải nghiệm thú vị và những điều may mắn bất ngờ.',
+          text: 'Hy vọng năm 2027 sẽ mang đến<br>nhiều cơ hội tốt,<br>những trải nghiệm đáng nhớ<br>và thật nhiều điều may mắn.',
           duration: 4400,
           style: 'normal',
           fireworks: 1,
         },
         {
-          text: 'Năm mới rồi, chúc bạn mỗi ngày trôi qua đều thật dễ chịu. Có dịp rảnh thì mình lại cà phê, trò chuyện thêm nhé.',
-          duration: 0, // Dừng lại để hiện nút "Một lời nhắn nhỏ..."
+          text: 'Nếu có dịp rảnh trong năm mới,<br>hy vọng sẽ có lúc<br>ngồi cà phê trò chuyện cùng bạn.',
+          duration: 0, // Dừng lại để hiện nút "Còn một điều nữa ✦"
           pauseBefore: 500,
           style: 'highlight',
           fireworks: 2,
@@ -831,16 +884,16 @@
 
       // Giai đoạn 5 – Lời nhắn cuối cùng & Chữ ký viết tay
       stage5: {
-        buttonText: 'Một lời nhắn nhỏ...',
+        buttonText: 'Còn một điều nữa ✦',
         lines: [
-          'Thật ra cũng không có dịp gì quá cầu kỳ, chỉ là đầu năm mới muốn gửi đến bạn một chút niềm vui nhỏ cho có không khí.',
-          'Hy vọng khi xem xong, bạn sẽ thấy ngày hôm nay nhẹ nhàng hơn một chút.',
-          'Chúc bạn 365 ngày sắp tới thật rực rỡ, gặp nhiều điều tốt đẹp và luôn bình an nhé!',
+          'Thật ra tôi chỉ muốn bắt đầu năm mới<br>bằng một lời chúc chỉn chu hơn bình thường một chút.',
+          'Mong bạn có 365 ngày thật suôn sẻ,<br>công việc thuận lợi và luôn thấy vui<br>với những điều bình dị quanh mình.',
+          'Chúc bạn một năm mới thật rực rỡ nhé!',
         ],
-        senderIntro: 'Một lời chúc nhỏ đầu năm.',
+        senderIntro: 'Một món quà nhỏ, một lời chúc thật lòng.',
         label: 'NGƯỜI GỬI:',
         senderName: 'LÊ PHONG PHÚ',
-        closing: 'Chúc mừng năm mới 2027! ✨',
+        closing: '',
       },
     };
 
@@ -1234,7 +1287,7 @@
       // Stage 1
       document.getElementById('s1-eyebrow').textContent = SITE_CONFIG.stage1.eyebrow;
       document.getElementById('s1-title').textContent = SITE_CONFIG.stage1.title;
-      document.getElementById('s1-sub').textContent = SITE_CONFIG.stage1.subtitle;
+      document.getElementById('s1-sub').innerHTML = SITE_CONFIG.stage1.subtitle;
       document.getElementById('s1-curious').textContent = SITE_CONFIG.stage1.curious;
       document.getElementById('btn-open-gift').textContent = SITE_CONFIG.stage1.buttonText;
 
@@ -1247,7 +1300,7 @@
       document.getElementById('btn-one-more').textContent = SITE_CONFIG.stage5.buttonText;
       SITE_CONFIG.stage5.lines.forEach((line, i) => {
         const el = document.getElementById(`s5-line-${i + 1}`);
-        if (el) el.textContent = line;
+        if (el) el.innerHTML = line;
       });
       document.getElementById('s5-intro').textContent = SITE_CONFIG.stage5.senderIntro;
       document.getElementById('s5-label').textContent = SITE_CONFIG.stage5.label;
@@ -1377,7 +1430,7 @@
         wishTextEl.className = 'wish-stage-text';
         if (item.style === 'display') wishTextEl.classList.add('style-display');
         if (item.style === 'highlight') wishTextEl.classList.add('style-highlight');
-        wishTextEl.textContent = item.text;
+        wishTextEl.innerHTML = item.text;
 
         requestAnimationFrame(() => {
           wishTextEl.classList.add('visible');
